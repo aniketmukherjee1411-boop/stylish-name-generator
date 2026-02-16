@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Stylish Name Generator</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+h1{
+    color:#00ffd5;
+}
+
+input{
+    width:80%;
+    padding:12px;
+    border-radius:12px;
+    border:none;
+    margin:10px;
+    font-size:18px;
+}
+
+button{
+    background:#00ffd5;
+    border:none;
+    padding:8px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    margin:3px;
+    font-weight:bold;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+}
+
+.result{
+    background:rgba(255,255,255,0.1);
+    padding:12px;
+    margin:8px 0;
+    border-radius:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    animation: fade 0.5s ease;
+}
+
+@keyframes fade{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1;}
+}
+
+.symbols span{
+    font-size:22px;
+    padding:5px;
+    cursor:pointer;
+}
+
+.tabs button{
+    background:#333;
+    color:white;
+}
+
+.tabs button.active{
+    background:#00ffd5;
+    color:black;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>FF NAME GENERATOR BY COURAGE FF 🔥</h1>
+
+<div class="container">
+
+<input id="nameInput" placeholder="Enter your name" onkeyup="generateStyles()">
+
+<input id="searchBox" placeholder="Search style..." onkeyup="filterStyles()">
+
+<div class="tabs">
+<button class="active" onclick="showTab('styles')">Styles</button>
+<button onclick="showTab('clan')">Clan Tags</button>
+<button onclick="showTab('fav')">Favourites</button>
+</div>
+
+<div class="symbols">
+<h3>Symbol Picker</h3>
+<span onclick="addSymbol('꧁')">꧁</span>
+<span onclick="addSymbol('꧂')">꧂</span>
+<span onclick="addSymbol('★')">★</span>
+<span onclick="addSymbol('么')">么</span>
+<span onclick="addSymbol('ツ')">ツ</span>
+<span onclick="addSymbol('乂')">乂</span>
+</div>
+
+<div id="stylesTab"></div>
+<div id="clanTab" style="display:none"></div>
+<div id="favTab" style="display:none"></div>
+
+</div>
+
+<script>
+
+const symbols=["꧁","꧂","★","么","ツ","乂","『","』","⚡","♛",""];
+
+const fancyFonts=[
+{a:"𝓪",b:"𝓫",c:"𝓬",d:"𝓭",e:"𝓮",f:"𝓯",g:"𝓰",h:"𝓱",i:"𝓲",j:"𝓳",k:"𝓴",l:"𝓵",m:"𝓶",n:"𝓷",o:"𝓸",p:"𝓹",q:"𝓺",r:"𝓻",s:"𝓼",t:"𝓽",u:"𝓾",v:"𝓿",w:"𝔀",x:"𝔁",y:"𝔂",z:"𝔃"},
+{a:"𝖆",b:"𝖇",c:"𝖈",d:"𝖉",e:"𝖊",f:"𝖋",g:"𝖌",h:"𝖍",i:"𝖎",j:"𝖏",k:"𝖐",l:"𝖑",m:"𝖒",n:"𝖓",o:"𝖔",p:"𝖕",q:"𝖖",r:"𝖗",s:"𝖘",t:"𝖙",u:"𝖚",v:"𝖛",w:"𝖜",x:"𝖝",y:"𝖞",z:"𝖟"}
+];
+
+function convert(text,font){
+    let out="";
+    text=text.toLowerCase();
+    for(let ch of text){
+        out+=font[ch]||ch;
+    }
+    return out;
+}
+
+function generateStyles(){
+
+let name=document.getElementById("nameInput").value;
+let container=document.getElementById("stylesTab");
+container.innerHTML="";
+
+if(name==="") return;
+
+let styles=[];
+
+symbols.forEach(s=>{
+    styles.push(s+name+s);
+});
+
+fancyFonts.forEach(font=>{
+    styles.push(convert(name,font));
+});
+
+for(let i=0;i<50;i++){
+    let left=symbols[Math.floor(Math.random()*symbols.length)];
+    let right=symbols[Math.floor(Math.random()*symbols.length)];
+    styles.push(left+name+right);
+}
+
+styles.forEach(style=>{
+    addResult(style,"stylesTab");
+});
+
+generateClan(name);
+}
+
+function generateClan(name){
+
+let clan=document.getElementById("clanTab");
+clan.innerHTML="";
+
+let tags=["乂","⚡","♛","彡","么","ツ"];
+
+tags.forEach(tag=>{
+    addResult(tag+name,"clanTab");
+});
+}
+
+function addResult(text,tab){
+
+let div=document.createElement("div");
+div.className="result";
+div.innerHTML=`
+<span class="styleText">${text}</span>
+<div>
+<button onclick="copyText('${text}')">Copy</button>
+<button onclick="saveFav('${text}')">⭐</button>
+</div>`;
+document.getElementById(tab).appendChild(div);
+}
+
+function copyText(text){
+navigator.clipboard.writeText(text);
+alert("Copied "+text);
+}
+
+function addSymbol(sym){
+let input=document.getElementById("nameInput");
+input.value+=sym;
+generateStyles();
+}
+
+function saveFav(text){
+let favs=JSON.parse(localStorage.getItem("favs"))||[];
+favs.push(text);
+localStorage.setItem("favs",JSON.stringify(favs));
+loadFav();
+}
+
+function loadFav(){
+let favs=JSON.parse(localStorage.getItem("favs"))||[];
+let favTab=document.getElementById("favTab");
+favTab.innerHTML="";
+favs.forEach(f=>{
+    addResult(f,"favTab");
+});
+}
+
+function showTab(tab){
+
+document.getElementById("stylesTab").style.display="none";
+document.getElementById("clanTab").style.display="none";
+document.getElementById("favTab").style.display="none";
+
+document.getElementById(tab+"Tab").style.display="block";
+}
+
+function filterStyles(){
+let filter=document.getElementById("searchBox").value.toLowerCase();
+let styles=document.querySelectorAll(".styleText");
+
+styles.forEach(style=>{
+    style.parentElement.style.display=
+    style.textContent.toLowerCase().includes(filter)
+    ?"flex":"none";
+});
+}
+
+loadFav();
+
+</script>
+
+</body>
+</html>
